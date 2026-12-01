@@ -69,15 +69,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Dynamic APK link sync from version.json (keeps primary 64-bit download fresh)
+  // Dynamic APK links & version sync from version.json (keeps 64-bit & 32-bit downloads fresh)
   fetch('version.json')
     .then(res => res.json())
     .then(data => {
-      if (data && data.apk_url) {
+      if (!data) return;
+      if (data.apk_url) {
         document.querySelectorAll('a[href$=".apk"]').forEach(link => {
-          if (!link.getAttribute('data-abi')) {
+          const abi = link.getAttribute('data-abi');
+          if (abi === '32' && data.apk_url_armeabi) {
+            link.href = data.apk_url_armeabi;
+          } else if (!abi) {
             link.href = data.apk_url;
           }
+        });
+      }
+      if (data.latest_version_name) {
+        document.querySelectorAll('[data-version-label]').forEach(el => {
+          el.textContent = `v${data.latest_version_name}`;
         });
       }
     })
